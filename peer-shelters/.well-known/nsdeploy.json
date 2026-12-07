@@ -1,0 +1,18 @@
+{
+  "exports": [
+    {
+      "aliases": [
+        "siagabanjir_shelters",
+        "shelter_peer_assistant"
+      ],
+      "front_man": "shelter_peer_assistant",
+      "network": "siagabanjir_shelters",
+      "url": "siagabanjir_shelters"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  },
+  "protocol": "nsdeploy-link/v1"
+}

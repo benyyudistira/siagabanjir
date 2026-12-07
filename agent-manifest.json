@@ -1,0 +1,85 @@
+{
+  "actions": {
+    "agentTools": [
+      "get_site_state",
+      "get_reports",
+      "get_gauges",
+      "get_floods",
+      "find_shelters",
+      "filter_reports",
+      "check_aid_request",
+      "record_aid_request"
+    ],
+    "bridge": "./bridge/action-bridge.html",
+    "module": "./site-actions.js",
+    "version": 1
+  },
+  "agent_mcp": {
+    "available": false,
+    "front_man": "siagabanjir_assistant",
+    "network": "siagabanjir",
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "allowed_peers": [
+    "https://benyyudistira.github.io"
+  ],
+  "brand": "SiagaBanjir Assistant",
+  "deployment": {
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "mode": "static",
+    "public_mcp_facade": false,
+    "self_contained_runtime": true
+  },
+  "linking": {
+    "exports": [
+      {
+        "aliases": [
+          "siagabanjir",
+          "siagabanjir_assistant"
+        ],
+        "front_man": "siagabanjir_assistant",
+        "network": "siagabanjir",
+        "url": "siagabanjir"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    },
+    "protocol": "nsdeploy-link/v1"
+  },
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "byok_router": "https://api.otari.ai/api/v1",
+    "mock": false
+  },
+  "networks": [
+    {
+      "description": "Ask about live flood reports and gauge readings in Jabodetabek, find the nearest shelter, and record a demo aid request.",
+      "front_man": "siagabanjir_assistant",
+      "hocon": "./siagabanjir.network.json",
+      "name": "siagabanjir",
+      "sample_queries": [
+        "Is there flooding near Kampung Melayu right now?",
+        "What are the latest flood gauge readings in Jabodetabek?",
+        "Where is the nearest shelter to Bidara Cina?",
+        "Record a demo aid request: I am Budi, in Rawa Buaya, I need makanan for 4 people.",
+        "Can you forecast whether my street in Bekasi will flood tomorrow?"
+      ],
+      "tags": [
+        "agentified-website"
+      ]
+    }
+  ],
+  "peer_policy": {
+    "deny_origins": [],
+    "mode": "closed",
+    "note": "Calls only the shelter peer site in allowed_peers, after the visitor agrees. The peer is on the same GitHub Pages host in production, so it is same-origin there."
+  },
+  "theme": {
+    "primary": "#0a4d68"
+  }
+}

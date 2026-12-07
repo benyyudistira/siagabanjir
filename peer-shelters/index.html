@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SiagaBanjir Shelters — Shelter lookup for Jabodetabek</title>
+<meta name="description" content="SiagaBanjir Shelters lists flood shelters in Jabodetabek from a curated public list, for visitors and for other agent sites.">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="assistant.css">
+<script type="module" src="js/app.js"></script>
+<script type="module" src="site.js"></script>
+</head>
+<body>
+<header>
+  <h1>SiagaBanjir Shelters</h1>
+  <p class="tagline">Tempat pengungsian Jabodetabek — Flood shelters in Greater Jakarta. A peer site of <a href="https://benyyudistira.github.io/siagabanjir/">SiagaBanjir</a>.</p>
+  <p class="emergency">Darurat / Emergency: <strong>112</strong> (Jakarta Siaga, gratis / free, 24 jam / 24 hours).</p>
+</header>
+
+<main>
+  <section id="shelters" aria-labelledby="shelters-heading">
+    <h2 id="shelters-heading">Tempat pengungsian / Shelters</h2>
+    <p id="shelters-status" role="status">14 shelters curated from public BPBD/BNPB reports on the January 2026 floods. Confirm with BPBD DKI / JAKI or call 112 in an emergency.</p>
+    <label for="shelter-area">Area / kelurahan: <input id="shelter-area" type="text" placeholder="contoh: Kampung Melayu"></label>
+    <button id="find-shelters" type="button">Cari pengungsian / Find shelters</button>
+    <ul id="shelters-list"></ul>
+    <p>This peer only lists shelters. It has no live flood reports, no gauge readings and no forecasts. For live flood data, see the main <a id="main-link" href="https://benyyudistira.github.io/siagabanjir/">SiagaBanjir site</a>. Other agent sites can call this peer's network (<code>siagabanjir_shelters</code>) after their visitor agrees.</p>
+  </section>
+
+  <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+    <h2 id="assistant-heading">Tanya pengungsian / Ask about shelters</h2>
+    <p>Ask in Indonesian or English which shelter is nearest to an area you name.</p>
+    <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. You confirm anything that cannot be undone before it happens.</p>
+    <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+    <div id="agent-app">
+      <div data-ns-slot="header"></div>
+      <div class="assistant-panels">
+        <div data-ns-slot="chat"></div>
+        <div data-ns-slot="agents"></div>
+      </div>
+      <div data-ns-slot="settings"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>SiagaBanjir Shelters — peer site of SiagaBanjir, solo entry by Agung Ariana (Devpost agungariana30, GitHub benyyudistira), Indonesia. Network: <code>siagabanjir_shelters</code>.</p>
+</footer>
+</body>
+</html>

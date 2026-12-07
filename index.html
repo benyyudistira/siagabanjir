@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SiagaBanjir — Flood Response for Jabodetabek / Tanggap Banjir Jabodetabek</title>
+<meta name="description" content="SiagaBanjir answers flood questions for Greater Jakarta from LIVE PetaBencana citizen reports, shows the nearest shelters, and records demo aid requests. Not a forecast dashboard.">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="assistant.css">
+<script src="vendor/leaflet/leaflet.js"></script>
+<script type="module" src="js/app.js"></script>
+<script type="module" src="site.js"></script>
+</head>
+<body>
+<header>
+  <h1>SiagaBanjir</h1>
+  <p class="tagline">Tanggap banjir Jabodetabek dari laporan warga langsung — Flood response for Greater Jakarta from live citizen reports.</p>
+  <p class="emergency">Darurat / Emergency: <strong>112</strong> (Jakarta Siaga, gratis / free, 24 jam / 24 hours). Untuk penyelamatan nyata, hubungi 112 — For real rescue, call 112.</p>
+  <p class="diff">SiagaBanjir is hyperlocal LIVE citizen reports + response coordination, not forecasts. It does not predict whether your street will flood tomorrow.</p>
+</header>
+
+<main>
+  <section id="map-section" aria-labelledby="map-heading">
+    <h2 id="map-heading">Peta banjir / Flood map</h2>
+    <p>Red dots are confirmed flood reports from the last 7 days (PetaBencana). Blue markers are shelters. / Titik merah adalah laporan banjir terkonfirmasi 7 hari terakhir (PetaBencana). Penanda biru adalah tempat pengungsian.</p>
+    <div id="map" role="application" aria-label="Map of flood reports and shelters in Jabodetabek"></div>
+  </section>
+
+  <section id="reports" aria-labelledby="reports-heading">
+    <h2 id="reports-heading">Laporan banjir terbaru / Latest flood reports</h2>
+    <p id="reports-status" role="status">Live reports not loaded yet.</p>
+    <button id="refresh-reports" type="button">Muat ulang laporan / Refresh reports</button>
+    <ul id="reports-list"></ul>
+    <p>Source: PetaBencana (data.petabencana.id), <code>/reports?geoformat=geojson&amp;timeperiod=604800</code>, filtered to <code>disaster_type=flood</code> and <code>status=confirmed</code>.</p>
+  </section>
+
+  <section id="gauges" aria-labelledby="gauges-heading">
+    <h2 id="gauges-heading">Pengukur banjir / Flood gauges</h2>
+    <p id="gauges-status" role="status">Gauge readings not loaded yet.</p>
+    <button id="refresh-gauges" type="button">Muat ulang pengukur / Refresh gauges</button>
+    <ul id="gauges-list"></ul>
+    <p>Source: PetaBencana <code>/floodgauges?geoformat=geojson</code>. When it returns no readings, the assistant honestly says there are no gauge readings right now.</p>
+  </section>
+
+  <section id="floods" aria-labelledby="floods-heading">
+    <h2 id="floods-heading">Area banjir (poligon) / Flooded areas (polygons)</h2>
+    <p id="floods-status" role="status">Flood polygons not checked yet.</p>
+    <button id="refresh-floods" type="button">Periksa poligon / Check polygons</button>
+    <p>PetaBencana <code>/floods</code> currently returns HTTP 500. This site shows that honestly and never draws fake flood polygons.</p>
+  </section>
+
+  <section id="shelters" aria-labelledby="shelters-heading">
+    <h2 id="shelters-heading">Tempat pengungsian terdekat / Nearest shelters</h2>
+    <p id="shelters-status" role="status">14 shelters curated from public BPBD/BNPB reports on the January 2026 floods. Confirm with BPBD DKI / JAKI or call 112 in an emergency.</p>
+    <label for="shelter-area">Area / kelurahan: <input id="shelter-area" type="text" list="shelter-areas" placeholder="contoh: Kampung Melayu"></label>
+    <datalist id="shelter-areas">
+      <option value="Kampung Melayu"></option>
+      <option value="Bidara Cina"></option>
+      <option value="Cawang"></option>
+      <option value="Rawa Buaya"></option>
+      <option value="Kedaung Kali Angke"></option>
+      <option value="Duri Kosambi"></option>
+      <option value="Kapuk Muara"></option>
+      <option value="Kota Bambu Selatan"></option>
+      <option value="Karet Tengsin"></option>
+      <option value="Cipinang Melayu"></option>
+    </datalist>
+    <button id="find-shelters" type="button">Cari pengungsian / Find shelters</button>
+    <button id="use-location" type="button">Gunakan lokasi saya / Use my precise location</button>
+    <p id="location-status" role="status">Your precise location, if you share it, stays in this browser only. It is never sent to the assistant or to any other site.</p>
+    <ul id="shelters-list"></ul>
+    <p>Dataset: 14 shelters, coordinates geocoded from the place names (never invented). Markers labelled “approximate” show the area, not a verified doorstep. BPBD DKI Jakarta has prepared 403 shelter locations for 2027; no official BPBD dataset with coordinates was found. <a id="peer-link" href="./peer-shelters/">Shelter peer site</a> (agent network <code>siagabanjir_shelters</code>) answers shelter lookups for other agent sites.</p>
+  </section>
+
+  <section id="aid" aria-labelledby="aid-heading">
+    <h2 id="aid-heading">Minta bantuan / Request aid (demo)</h2>
+    <p>This form records a <strong>demo</strong> aid request stored only in your browser. Nothing is sent to any server. For real rescue, call <strong>112</strong>.</p>
+    <form id="aid-form">
+      <label for="aid-name">Nama / Name: <input id="aid-name" type="text" maxlength="80" required></label>
+      <label for="aid-area">Area / kelurahan: <input id="aid-area" type="text" maxlength="80" required></label>
+      <label for="aid-need">Kebutuhan / Need:
+        <select id="aid-need">
+          <option value="evakuasi">Evakuasi / Evacuation</option>
+          <option value="makanan">Makanan / Food</option>
+          <option value="air bersih">Air bersih / Clean water</option>
+          <option value="obat-obatan">Obat-obatan / Medicine</option>
+          <option value="tempat tinggal">Tempat tinggal / Shelter</option>
+          <option value="lainnya">Lainnya / Other</option>
+        </select>
+      </label>
+      <label for="aid-people">Jumlah orang / People: <input id="aid-people" type="number" min="1" max="50" value="1" required></label>
+      <label for="aid-phone">Telepon / Phone (optional): <input id="aid-phone" type="tel" maxlength="20"></label>
+      <label for="aid-notes">Catatan / Notes (optional): <input id="aid-notes" type="text" maxlength="500"></label>
+      <button type="submit">Catat permintaan demo / Record demo request</button>
+    </form>
+    <p id="aid-result" role="status"></p>
+    <h3>Demo requests in this browser (<span id="aid-count">0</span>)</h3>
+    <ul id="aid-records"></ul>
+  </section>
+
+  <section id="about" aria-labelledby="about-heading">
+    <h2 id="about-heading">Tentang / About</h2>
+    <p>SiagaBanjir is a public agentic website for flood response in Jabodetabek, built for the Open Agentic Web Challenge by Cognizant. A resident asks in Indonesian or English — “Is my street flooded? How deep is the water? Where is the nearest shelter?” — and the assistant answers from live PetaBencana data, shows flooded areas on a map, and can record a demo aid request. It is a response tool, not a forecast dashboard: unlike multi-hazard forecast sites, it uses hyperlocal live citizen reports and response coordination.</p>
+    <p>Data: live PetaBencana reports and gauges; flood polygons are currently unavailable (HTTP 500) and are reported as such. Shelters: curated from public BPBD/BNPB reports. AI model: you bring your own key (BYOK) — hosted Otari by default (<code>https://api.otari.ai/api/v1</code>, model <code>alibaba/qwen3.8-flash</code>), or OpenAI, OpenRouter, Google AI Studio, or another OpenAI-compatible provider such as Bansos Gratis (paste your own key in the settings; no key is embedded in this site).</p>
+    <p>Privacy: your messages and the page data the assistant reads go to the LLM provider you choose in the settings below. Your precise location stays in this browser unless you explicitly share it with the page, and it is never sent to another site.</p>
+  </section>
+
+  <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+    <h2 id="assistant-heading">Tanya SiagaBanjir / Ask SiagaBanjir</h2>
+    <p>Ask in Indonesian or English about flooding near you, gauge readings, the nearest shelter, or record a demo aid request. The assistant answers only from live data on this page.</p>
+    <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. You confirm anything that cannot be undone before it happens.</p>
+    <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+    <div id="agent-app">
+      <div data-ns-slot="header"></div>
+      <div class="assistant-panels">
+        <div data-ns-slot="chat"></div>
+        <div data-ns-slot="agents"></div>
+      </div>
+      <div data-ns-slot="settings"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>SiagaBanjir — solo entry by Agung Ariana (Devpost agungariana30, GitHub benyyudistira), Indonesia. Open Agentic Web Challenge by Cognizant. Map data &copy; OpenStreetMap contributors. Flood data: PetaBencana. Network: <code>siagabanjir</code>.</p>
+</footer>
+</body>
+</html>

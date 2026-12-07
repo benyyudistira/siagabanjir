@@ -1,0 +1,18 @@
+{
+  "exports": [
+    {
+      "aliases": [
+        "siagabanjir",
+        "siagabanjir_assistant"
+      ],
+      "front_man": "siagabanjir_assistant",
+      "network": "siagabanjir",
+      "url": "siagabanjir"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  },
+  "protocol": "nsdeploy-link/v1"
+}
